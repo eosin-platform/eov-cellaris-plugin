@@ -367,3 +367,8 @@ Machado GM, Oliveira MM, Fernandes LAF. A physiologically-based model for simula
 deficiency. IEEE TVCG 15(6) (2009) — the simulation the palette is checked with.
 
 Built on eov, which carries its own licence and history.
+
+## License
+
+This repository is tri-licensed under MIT, Apache-2.0 or GPL-3.0, at your
+option; see `LICENSE-MIT`, `LICENSE-APACHE-2.0` and `LICENSE-GPLv3`.
