@@ -300,8 +300,9 @@ Packaging:
 
 `fetch_onnxruntime.py` downloads a pinned ONNX Runtime and checks its SHA-256. `package.py` only
 bundles ONNX Runtime together with its licence and third-party notices, and writes the package's
-SHA-256 beside it. CI builds, tests and packages on Linux, macOS and Windows, x86_64 and arm64; the
-*Release* workflow publishes the packages with a `release.toml` that `eov plugin install` reads.
+SHA-256 beside it. CI lints and runs the tests on Linux, macOS and Windows, x86_64 and arm64; it
+builds no packages. The *Release* workflow builds them, after the tests with the real ONNX Runtime,
+and publishes them with a `release.toml` that `eov plugin install` reads.
 
 ## Translations
 

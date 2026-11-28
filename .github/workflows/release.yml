@@ -1,8 +1,8 @@
 name: Release
 
-# Builds, tests and packages the exact commit on every platform (through
-# ci.yml), writes release.toml in the schema eov's installer reads, and
-# publishes a GitHub Release only once every asset is verified.
+# Lints and tests the exact commit (ci.yml), builds and packages it on every
+# platform (build.yml), writes release.toml in the schema eov's installer
+# reads, and publishes a GitHub Release only once every asset is verified.
 
 on:
   workflow_dispatch:
@@ -54,19 +54,28 @@ jobs:
             echo "eov_sha=$eov_sha"
           } >> "$GITHUB_OUTPUT"
 
-  build:
-    name: Build and test
+  ci:
+    name: Lint and test
     needs: prepare
     permissions:
       contents: read
     uses: ./.github/workflows/ci.yml
     with:
       eov_ref: ${{ needs.prepare.outputs.eov_sha }}
+
+  build:
+    name: Build and package
+    needs: prepare
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build.yml
+    with:
+      eov_ref: ${{ needs.prepare.outputs.eov_sha }}
       version: ${{ inputs.version }}
 
   publish:
     name: Publish
-    needs: [prepare, build]
+    needs: [prepare, ci, build]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
