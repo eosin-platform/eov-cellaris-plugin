@@ -8,6 +8,11 @@ repository = "https://github.com/eosin-platform/eov-cellaris-plugin"
 license = "MIT OR Apache-2.0 OR GPL-3.0"
 publish = false
 
+[package.metadata.eov]
+# The eov release whose `plugin_api` crate CI and release builds compile
+# against (checked out next to this repository as `../../plugin_api`).
+ref = "v1.1.2"
+
 # A workspace of its own, so it builds inside an eov checkout
 # (`cargo build --manifest-path plugins/cellaris/Cargo.toml`) as well as on
 # its own next to one.
