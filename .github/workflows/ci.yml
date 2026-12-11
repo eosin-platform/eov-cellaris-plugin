@@ -1,28 +1,128 @@
 name: CI
 
+# The plugin builds against eov-plugin-api 1.0 from an eov checkout (it is
+# not on crates.io yet), so every job checks eov out and this repository
+# into it at plugins/cellaris, where the submodule lives. CI lints and runs
+# the tests; it builds no packages. Only a release does (release.yml,
+# through build.yml), which also runs the tests with the real ONNX Runtime.
+
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      eov_ref:
+        description: "eov revision to build against"
+        default: master
+        type: string
+  # The release workflow runs this for the exact source commit.
+  workflow_call:
+    inputs:
+      eov_ref:
+        type: string
+        default: master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  EOV_REF: ${{ inputs.eov_ref || 'master' }}
 
 jobs:
+  lint:
+    name: Format, lints and the panel
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+        working-directory: eov/plugins/cellaris
+    steps:
+      - name: Check out eov
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: eosin-platform/eov
+          ref: ${{ env.EOV_REF }}
+          path: eov
+          persist-credentials: false
+      - name: Check out the plugin into it
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          path: eov/plugins/cellaris
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e2a55d2ffb04f378e9626c28d38b36d230d1e12f # v1 (master)
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: |
+            eov/plugins/cellaris
+            eov/plugins/cellaris/tools/check
+      - name: System libraries for the Slint compiler
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev
+      - run: cargo fmt --check
+      - run: cargo fmt --check --manifest-path tools/check/Cargo.toml
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo clippy --locked --manifest-path tools/check/Cargo.toml --all-targets --all-features -- -D warnings
+      - name: The panel compiles with eov's Slint and takes what the plugin sends
+        run: cargo run --locked --manifest-path tools/check/Cargo.toml --features ui --bin ui
+      - name: Scripts and release metadata
+        run: |
+          set -euo pipefail
+          python3 -m py_compile package.py scripts/*.py tools/*.py
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)"
+          python3 scripts/release.py validate-source --version "$version"
+
   test:
-    name: Test (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    name: Tests (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-
+        include:
+          - platform: linux-x86_64
+            runner: ubuntu-24.04
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+          - platform: macos-arm64
+            runner: macos-latest
+          - platform: macos-x86_64
+            runner: macos-15-intel
+          - platform: windows-x86_64
+            runner: windows-latest
+          - platform: windows-arm64
+            runner: windows-11-arm
+    defaults:
+      run:
+        shell: bash
+        working-directory: eov/plugins/cellaris
     steps:
-      - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Check out eov
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          components: rustfmt, clippy
-
-      # ort is built with load-dynamic, so onnxruntime is found at run time and
-      # nothing here needs it to compile.
-      - run: cargo fmt --check
-      - run: cargo clippy --release -- -D warnings
-      - run: cargo test --release
+          repository: eosin-platform/eov
+          ref: ${{ env.EOV_REF }}
+          path: eov
+          persist-credentials: false
+      - name: Check out the plugin into it
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          path: eov/plugins/cellaris
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e2a55d2ffb04f378e9626c28d38b36d230d1e12f # v1 (master)
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          key: ${{ matrix.platform }}
+          workspaces: |
+            eov/plugins/cellaris
+            eov/plugins/cellaris/tools/check
+      - name: Unit and integration tests
+        run: cargo test --locked
