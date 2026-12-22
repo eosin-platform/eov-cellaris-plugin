@@ -92,8 +92,6 @@ jobs:
             runner: ubuntu-24.04-arm
           - platform: macos-arm64
             runner: macos-latest
-          - platform: macos-x86_64
-            runner: macos-15-intel
           - platform: windows-x86_64
             runner: windows-latest
           - platform: windows-arm64

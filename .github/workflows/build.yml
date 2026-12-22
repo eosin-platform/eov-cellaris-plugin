@@ -54,14 +54,8 @@ jobs:
             runner: macos-latest
             library: libcellaris.dylib
             python: python3
-          # Microsoft no longer builds ONNX Runtime for Intel macOS: this
-          # package has no runtime of its own (users install one with
-          # Homebrew), and the runtime tests do not run here.
-          - platform: macos-x86_64
-            runner: macos-15-intel
-            library: libcellaris.dylib
-            python: python3
-            no_runtime: true
+          # No Intel macOS build since 1.1.3: GitHub retires its Intel
+          # macOS runners in 2027 (eosin-platform/eov#15).
           - platform: windows-x86_64
             runner: windows-latest
             library: cellaris.dll
@@ -97,20 +91,17 @@ jobs:
             eov/plugins/cellaris
             eov/plugins/cellaris/tools/check
       - name: Fetch ONNX Runtime (pinned, checksum verified)
-        if: ${{ !matrix.no_runtime }}
         run: |
           set -euo pipefail
           root="$(${{ matrix.python }} tools/fetch_onnxruntime.py \
             --platform ${{ matrix.platform }} --dest "$RUNNER_TEMP/onnxruntime" | tail -n 1)"
           echo "CELLARIS_SMOKE_ORT=$root" >> "$GITHUB_ENV"
       - name: Tests with the real runtime and the synthetic model
-        if: ${{ !matrix.no_runtime }}
         run: >-
           cargo test --locked --release ort_smoke -- --ignored --test-threads=1
           --skip ort_smoke_a_candidate_that_fails_does_not_spoil_the_next
       # ONNX Runtime loads once per process, so this one runs on its own.
       - name: A runtime that does not load does not spoil the next one
-        if: ${{ !matrix.no_runtime }}
         run: >-
           cargo test --locked --release -- --ignored --exact
           tests::ort_smoke_a_candidate_that_fails_does_not_spoil_the_next
