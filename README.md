@@ -113,8 +113,9 @@ Under 30 tissue blocks there is no r².
 You need eov 1.0 or newer, ONNX Runtime 1.17 or newer, and a marker model.
 
 **The plugin.** Install a release package with `eov plugin install cellaris`, or a downloaded one
-with `eov plugin install ./cellaris-v1.0.0-<platform>.eop`. Release packages for Linux, Windows and
-Apple-silicon macOS bundle ONNX Runtime; on Intel macOS install it with `brew install onnxruntime`.
+with `eov plugin install ./cellaris-v1.0.0-<platform>.eop`. Release packages, for Linux, Windows and
+Apple-silicon macOS, bundle ONNX Runtime; since 1.1.3 there are none for Intel Macs
+([eov#15](https://github.com/eosin-platform/eov/issues/15)).
 
 **The model** (`markers.onnx`, exported by cellaris) is not shipped. Put it in the plugin's data
 directory, or choose it in the Cellaris panel (*Choose model…*):
@@ -300,7 +301,8 @@ Packaging:
 
 `fetch_onnxruntime.py` downloads a pinned ONNX Runtime and checks its SHA-256. `package.py` only
 bundles ONNX Runtime together with its licence and third-party notices, and writes the package's
-SHA-256 beside it. CI lints and runs the tests on Linux, macOS and Windows, x86_64 and arm64; it
+SHA-256 beside it. CI lints and runs the tests on Linux and Windows (x86_64 and arm64) and on
+Apple-silicon macOS; it
 builds no packages. The *Release* workflow builds them, after the tests with the real ONNX Runtime,
 and publishes them with a `release.toml` that `eov plugin install` reads.
 
