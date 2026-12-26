@@ -363,7 +363,7 @@ impl Readout {
     }
 
     pub fn mean_recon(&self) -> Option<f64> {
-        (self.recon_blocks > 0).then(|| self.recon_sum / self.recon_blocks as f64)
+        (self.recon_blocks > 0).then_some(self.recon_sum / self.recon_blocks as f64)
     }
 }
 
