@@ -112,8 +112,9 @@ Under 30 tissue blocks there is no r².
 
 You need eov 1.0 or newer, ONNX Runtime 1.17 or newer, and a marker model.
 
-**The plugin.** Install a release package with `eov plugin install cellaris`, or a downloaded one
-with `eov plugin install ./cellaris-v1.0.0-<platform>.eop`. Release packages, for Linux, Windows and
+**The plugin.** Install a release package with
+`eov plugin install github.com/eosin-platform/eov-cellaris-plugin`, or a downloaded one with
+`eov plugin install ./cellaris-v1.0.0-<platform>.eop`. Release packages, for Linux, Windows and
 Apple-silicon macOS, bundle ONNX Runtime; since 1.1.3 there are none for Intel Macs
 ([eov#15](https://github.com/eosin-platform/eov/issues/15)).
 

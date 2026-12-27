@@ -103,7 +103,7 @@ jobs:
           set -euo pipefail
           gh release create "$TAG" --target "$GITHUB_SHA" --draft \
             --title "Cellaris $VERSION" \
-            --notes "Predicted multiplex-IF markers for eov. Research use only: predictions are not measurements and are not for diagnosis. Packages bundle ONNX Runtime with its licence and notices, except macOS x86_64 (install it with Homebrew). The marker model is not included; see the README." \
+            --notes "Predicted multiplex-IF markers for eov. Research use only: predictions are not measurements and are not for diagnosis. Packages bundle ONNX Runtime with its licence and notices. The marker model is not included; see the README." \
             release-files/*
       - name: The draft holds exactly the staged files
         run: |
